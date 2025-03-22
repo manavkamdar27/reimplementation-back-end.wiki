@@ -15,3 +15,35 @@ Through this project, we have reimplement a controller component, namely, teams_
 2. All associations and references between participants and assignments and courses have been modified
 3. Clear distinction between "general user" and "assignment participant"
 4. Improved code readability by integrating helper methods
+
+### Files modified
+
+Below listed files have been modified in order to achieve the functionalities listed above:
+1. TeamsParticipantsController
+2. AssignmentTeam
+3. MentoredTeam
+4. TeamsParticipant
+
+### TeamsParticipantsController
+
+The changes made in this controller included refactoring the TeamsUsersController to TeamsParticipantsController. This name change reflects a very important feature that needs to be implemented:
+A participant is compulsorily to be assigned a course or an assignment whereas a user is general purpose member who uses the expertiza platform. Helper methods and various other methods have been modified in this controller file. One other association that is also implemented simultaneously is that a participant is to be assigned only and only one team unless the participant is a mentor.
+
+```ruby
+def valid_participant?(user, assignment_or_course)
+    if assignment_or_course.user_on_team?(user)
+      flash[:error] = "This user is already assigned to a team for this #{assignment_or_course.class.name.downcase}."
+      return false
+    end
+
+    participant = assignment_or_course.participants.find_by(user_id: user.id)
+    unless participant
+      flash[:error] = participant_not_found_message(user.name, assignment_or_course)
+      return false
+    end
+
+    true
+  end
+```
+
+Above method in the controller file implements this functionality where it checks whether a participant is assigned a team or not. If the participant is already assigned a team, it throws an error that the participant is already assigned a team. If not, it finds the participant id and accordingly assigns a team.
